@@ -1,0 +1,17 @@
+# Python and local environment
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+
+# Generated data, held-out material, and run outputs
+/data/generated/
+/data/heldout/
+/runs/
+/artifacts/
+/checkpoints/
+*.safetensors
+*.ckpt
