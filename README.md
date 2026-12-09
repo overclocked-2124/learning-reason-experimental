@@ -1,4 +1,4 @@
-# Math-to-Code Experiment
+# Learning Reason
 
 Can a small model trained on maths use what it learns to write working code for an API it has never seen, if you give it the docs at test time?
 

@@ -1,4 +1,4 @@
-# PRD: Math-to-Code Experiment
+# Learning Reason PRD
 
 **Status:** ready for implementation · **Stage:** experiment design; no results yet
 
