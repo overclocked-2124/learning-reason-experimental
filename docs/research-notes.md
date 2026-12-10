@@ -38,3 +38,13 @@ The literature surveyed for this plan contains close matches to the component id
 | Many rules produce noisy reviews even with good individual metrics. | Report false findings per PR, performance at matched thresholds, applicability filtering, and targeted text baselines as the bank grows. |
 | A fast head saves little across the full workflow. | Measure retrieval and encoder cost on uncached inputs, then track generation and possible repair cost in later end-to-end comparisons. |
 | A score is treated as proof of safety or as a repair. | Return a scoped verdict with evidence and abstention. Evaluate proposed repairs with tests and independent rule checks. |
+
+## Standby idea — repository-specific review models
+
+An organization could use an **architecture linter** that checks pull requests against its engineering standards and repository-specific rules. For example, a service might require all database access to go through its repository layer, with a documented exception for migrations. A finding would cite the applicable policy and the code that triggered it.
+
+- **Versioned rule packs.** A shared verifier loads organization-wide rules and approved repository overrides, along with examples and exceptions. Explicit architecture constraints can use deterministic checks where practical.
+- **Shared model with a repository-specific head.** Train a small classifier for each repository on top of a shared code encoder. Use accepted and dismissed findings with documented reasons to learn which findings matter to that team.
+- **Organization adapter.** Fine-tune a small adapter on approved examples across the organization, then supply repository-specific rules at review time. This gives repositories with little review history a shared starting point.
+
+Keep approved policies in version control so teams can see and revise their standards. If revisited, compare whether learned customization catches more useful findings than rule packs alone at the same false-alarm rate on later pull requests. **Status: Standby.**
