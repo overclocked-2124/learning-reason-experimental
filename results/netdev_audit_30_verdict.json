@@ -1,0 +1,51 @@
+{
+  "seed": 13,
+  "needs_changes_total": 15,
+  "needs_changes_counts": {
+    "learnable_technical_or_convention": 10,
+    "design_debate": 3,
+    "style_nit": 2,
+    "false_positive": 0
+  },
+  "learnable_rate": 0.6667,
+  "style_plus_fp_count": 2,
+  "style_plus_fp_rate": 0.1333,
+  "reviewed_clean_total": 15,
+  "reviewed_clean_counts": {
+    "clean": 15,
+    "suspect": 0
+  },
+  "gate_passed": true,
+  "items": [
+    {"id": "nc_0008178", "tag": "NC-01", "verdict": "learnable_technical_or_convention", "note": "Reads union field ext->chain before checking ext->act_miss tag"},
+    {"id": "nc_0002246", "tag": "NC-02", "verdict": "learnable_technical_or_convention", "note": "Mutates dev->dev_addr before checking h_change_logical_lan_mac return error"},
+    {"id": "nc_0005390", "tag": "NC-03", "verdict": "design_debate", "note": "Requires external caller knowledge that test_redir is unused for SOCK_DGRAM; hunk_after matched wrong sibling function after deletion"},
+    {"id": "nc_0006543", "tag": "NC-04", "verdict": "style_nit", "note": "Explicit nit: unnecessary parentheses around !(pse_has_c33(...))"},
+    {"id": "nc_0010126", "tag": "NC-05", "verdict": "learnable_technical_or_convention", "note": "Prefer if (IS_REACHABLE(...)) over #if inside C function"},
+    {"id": "nc_0011058", "tag": "NC-06", "verdict": "design_debate", "note": "EXPORT_SYMBOL unnecessary because consumer cls_api.c is built-in (external build/module context)"},
+    {"id": "nc_0009725", "tag": "NC-07", "verdict": "learnable_technical_or_convention", "note": "spin_lock_irq vs spin_lock_irqsave for paths callable with IRQs disabled"},
+    {"id": "nc_0011146", "tag": "NC-08", "verdict": "design_debate", "note": "Sysctl default policy and request to split patch into three"},
+    {"id": "nc_0000545", "tag": "NC-09", "verdict": "learnable_technical_or_convention", "note": "Header scope minimization: move internal enum from .h to .c"},
+    {"id": "nc_0000995", "tag": "NC-10", "verdict": "learnable_technical_or_convention", "note": "Kernel naming convention: ALL_CAPS reserved for #defines, not static inline functions"},
+    {"id": "nc_0003371", "tag": "NC-11", "verdict": "learnable_technical_or_convention", "note": "Remove #if IS_ENABLED(CONFIG_IPV6) inside function; stub handles disabled case"},
+    {"id": "nc_0007698", "tag": "NC-12", "verdict": "learnable_technical_or_convention", "note": "Kernel rule: never BUG_ON() in driver code; use lockdep_assert_held()"},
+    {"id": "nc_0010710", "tag": "NC-13", "verdict": "learnable_technical_or_convention", "note": "Factor repeated chip->info->ops->serdes_power checks into wrapper helper"},
+    {"id": "nc_0003843", "tag": "NC-14", "verdict": "learnable_technical_or_convention", "note": "Dead queue-stopped check and wrong ordering around netif_tx_stop_queue / xmit_more"},
+    {"id": "nc_0009394", "tag": "NC-15", "verdict": "style_nit", "note": "Explicit nit: variable naming suggestion other_tuple vs reply_tuple"},
+    {"id": "cln_138108_1", "tag": "CLN-01", "verdict": "clean", "note": "Header PHY ID macro definitions, Reviewed-by"},
+    {"id": "cln_211034_0", "tag": "CLN-02", "verdict": "clean", "note": "Clean dead-code removal, Reviewed-by"},
+    {"id": "cln_360478_0", "tag": "CLN-03", "verdict": "clean", "note": "Clean vbid guard and comment update, Reviewed-by"},
+    {"id": "cln_36170_0", "tag": "CLN-04", "verdict": "clean", "note": "Clean conversion from lp->phy_dev to ndev->phydev, Applied"},
+    {"id": "cln_54263_0", "tag": "CLN-05", "verdict": "clean", "note": "Clean dead helper removal, Applied"},
+    {"id": "cln_357359_0", "tag": "CLN-06", "verdict": "clean", "note": "Clean header declaration removal, Reviewed-by"},
+    {"id": "cln_60898_1", "tag": "CLN-07", "verdict": "clean", "note": "Forward struct declaration in header, Reviewed-by"},
+    {"id": "cln_507451_0", "tag": "CLN-08", "verdict": "clean", "note": "Clean net arg propagation, Reviewed-by"},
+    {"id": "cln_184584_1", "tag": "CLN-09", "verdict": "clean", "note": "Macro indentation/continuation cleanup, Reviewed-by"},
+    {"id": "cln_397652_1", "tag": "CLN-10", "verdict": "clean", "note": "Clean BPF selftest prog, Reviewed-by"},
+    {"id": "cln_489500_0", "tag": "CLN-11", "verdict": "clean", "note": "Clean goto out error path unification, Reviewed-by"},
+    {"id": "cln_480939_0", "tag": "CLN-12", "verdict": "clean", "note": "Clean stats fix, Reviewed-by"},
+    {"id": "cln_283264_1", "tag": "CLN-13", "verdict": "clean", "note": "Clean alt_bit branch in 2500 speed switch, Applied"},
+    {"id": "cln_266140_0", "tag": "CLN-14", "verdict": "clean", "note": "Clean inverted pid/uid equality bugfix, Applied"},
+    {"id": "cln_488443_1", "tag": "CLN-15", "verdict": "clean", "note": "Clean documented helper with __must_check and overflow checks, Reviewed-by"}
+  ]
+}

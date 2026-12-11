@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "model": "NetdevStateMachineScorer",
+    "params": 824643,
+    "best_epoch": 6,
+    "train_wall_s": 300.5,
+    "test_infer_s": 16.17,
+    "ms_per_hunk": 0.6896,
+    "uses_codebert": false,
+    "vocab_capacity": 65536,
+    "num_struct_tokens": 154,
+    "max_lines": 40,
+    "max_slots": 96
+  },
+  "test_metrics": {
+    "triage_n_pos": 5530,
+    "triage_n_neg": 8713,
+    "triage_roc_auc": 0.8048,
+    "triage_pr_auc": 0.7179,
+    "at_dev_recall_80": {
+      "threshold": 0.113495,
+      "test_recall": 0.7964,
+      "clean_skip_tnr": 0.6516,
+      "false_lgtm_rate": 0.2036,
+      "false_alarm_fpr": 0.3484
+    },
+    "at_dev_recall_90": {
+      "threshold": -0.674626,
+      "test_recall": 0.9096,
+      "clean_skip_tnr": 0.4323,
+      "false_lgtm_rate": 0.0904,
+      "false_alarm_fpr": 0.5677
+    },
+    "length_matched_n_pairs": 3497,
+    "length_matched_roc_auc": 0.6698,
+    "paired_n": 4778,
+    "paired_ranking_acc": 0.5128,
+    "both_versions_correct_at_youden": 0.0933,
+    "within_patch_n": 2520,
+    "within_patch_top1_acc": 0.8125
+  }
+}

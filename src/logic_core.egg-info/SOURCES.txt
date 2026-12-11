@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+src/logic_core/__init__.py
+src/logic_core.egg-info/PKG-INFO
+src/logic_core.egg-info/SOURCES.txt
+src/logic_core.egg-info/dependency_links.txt
+src/logic_core.egg-info/requires.txt
+src/logic_core.egg-info/top_level.txt

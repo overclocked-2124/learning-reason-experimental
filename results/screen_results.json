@@ -1,0 +1,356 @@
+{
+  "RoPEHopfieldCore": {
+    "meta": {
+      "model": "RoPEHopfieldCore",
+      "seed": 42,
+      "params": 1612627,
+      "steps": 1500,
+      "batch_size": 128,
+      "lr": 0.0006,
+      "train_wall_s": 136.23,
+      "eval_wall_s": 6.5,
+      "ms_per_program": 2.32,
+      "peak_vram_mb": 2365.3,
+      "loss_history": [
+        [
+          500,
+          0.3098
+        ],
+        [
+          1000,
+          0.0204
+        ],
+        [
+          1500,
+          0.0146
+        ]
+      ]
+    },
+    "splits": {
+      "indomain_seen_apis": {
+        "n": 400,
+        "exact_acc": 0.98,
+        "verdict_acc": 0.98,
+        "family_exact_acc": {
+          "RESOURCE": 0.92,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      },
+      "contrast_code_pairs": {
+        "n": 400,
+        "exact_acc": 0.975,
+        "verdict_acc": 0.975,
+        "family_exact_acc": {
+          "RESOURCE": 0.9717,
+          "LOCK": 0.9146,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 0.95,
+        "pair_verdict_acc": 0.95
+      },
+      "contrast_contract_flips": {
+        "n": 400,
+        "exact_acc": 0.9425,
+        "verdict_acc": 0.9425,
+        "family_exact_acc": {
+          "RESOURCE": 0.8438,
+          "LOCK": 1.0,
+          "MUTATION": 0.9286,
+          "UNION": 0.9554
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 0.885,
+        "pair_verdict_acc": 0.885
+      },
+      "zero_shot_ood_apis": {
+        "n": 400,
+        "exact_acc": 0.95,
+        "verdict_acc": 0.9625,
+        "family_exact_acc": {
+          "RESOURCE": 0.81,
+          "LOCK": 1.0,
+          "MUTATION": 0.99,
+          "UNION": 1.0
+        }
+      },
+      "counterfactual_habit_apis": {
+        "n": 400,
+        "exact_acc": 0.6825,
+        "verdict_acc": 0.6825,
+        "family_exact_acc": {
+          "RESOURCE": 0.01,
+          "LOCK": 1.0,
+          "MUTATION": 0.72,
+          "UNION": 1.0
+        },
+        "stale_prior_rate": 0.31
+      },
+      "partial_knowledge_abstain": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "short_circuit_exact_acc": 1.0,
+        "short_circuit_verdict_acc": 1.0,
+        "abstain_exact_acc": 1.0,
+        "abstain_verdict_acc": 1.0
+      },
+      "depth_extrapolation": {
+        "n": 400,
+        "exact_acc": 0.69,
+        "verdict_acc": 0.755,
+        "family_exact_acc": {
+          "RESOURCE": 0.74,
+          "LOCK": 0.91,
+          "MUTATION": 1.0,
+          "UNION": 0.11
+        }
+      }
+    }
+  },
+  "BipartiteEntityCore": {
+    "meta": {
+      "model": "BipartiteEntityCore",
+      "seed": 42,
+      "params": 1694881,
+      "steps": 1500,
+      "batch_size": 128,
+      "lr": 0.0006,
+      "train_wall_s": 115.17,
+      "eval_wall_s": 1.04,
+      "ms_per_program": 0.371,
+      "peak_vram_mb": 1453.3,
+      "loss_history": [
+        [
+          500,
+          0.2597
+        ],
+        [
+          1000,
+          0.0108
+        ],
+        [
+          1500,
+          0.0068
+        ]
+      ]
+    },
+    "splits": {
+      "indomain_seen_apis": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      },
+      "contrast_code_pairs": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 1.0,
+        "pair_verdict_acc": 1.0
+      },
+      "contrast_contract_flips": {
+        "n": 400,
+        "exact_acc": 0.9525,
+        "verdict_acc": 0.9525,
+        "family_exact_acc": {
+          "RESOURCE": 0.8438,
+          "LOCK": 1.0,
+          "MUTATION": 0.9286,
+          "UNION": 0.9911
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 0.905,
+        "pair_verdict_acc": 0.905
+      },
+      "zero_shot_ood_apis": {
+        "n": 400,
+        "exact_acc": 0.9775,
+        "verdict_acc": 0.9825,
+        "family_exact_acc": {
+          "RESOURCE": 0.91,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      },
+      "counterfactual_habit_apis": {
+        "n": 400,
+        "exact_acc": 0.815,
+        "verdict_acc": 0.815,
+        "family_exact_acc": {
+          "RESOURCE": 0.55,
+          "LOCK": 1.0,
+          "MUTATION": 0.71,
+          "UNION": 1.0
+        },
+        "stale_prior_rate": 0.14
+      },
+      "partial_knowledge_abstain": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "short_circuit_exact_acc": 1.0,
+        "short_circuit_verdict_acc": 1.0,
+        "abstain_exact_acc": 1.0,
+        "abstain_verdict_acc": 1.0
+      },
+      "depth_extrapolation": {
+        "n": 400,
+        "exact_acc": 0.7175,
+        "verdict_acc": 0.74,
+        "family_exact_acc": {
+          "RESOURCE": 0.64,
+          "LOCK": 1.0,
+          "MUTATION": 0.99,
+          "UNION": 0.24
+        }
+      }
+    }
+  },
+  "NeuralStateMachineCore": {
+    "meta": {
+      "model": "NeuralStateMachineCore",
+      "seed": 42,
+      "params": 1965921,
+      "steps": 1500,
+      "batch_size": 128,
+      "lr": 0.0006,
+      "train_wall_s": 167.74,
+      "eval_wall_s": 1.81,
+      "ms_per_program": 0.646,
+      "peak_vram_mb": 1889.7,
+      "loss_history": [
+        [
+          500,
+          0.25
+        ],
+        [
+          1000,
+          0.0103
+        ],
+        [
+          1500,
+          0.0081
+        ]
+      ]
+    },
+    "splits": {
+      "indomain_seen_apis": {
+        "n": 400,
+        "exact_acc": 0.98,
+        "verdict_acc": 0.98,
+        "family_exact_acc": {
+          "RESOURCE": 0.92,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      },
+      "contrast_code_pairs": {
+        "n": 400,
+        "exact_acc": 0.975,
+        "verdict_acc": 0.975,
+        "family_exact_acc": {
+          "RESOURCE": 0.9717,
+          "LOCK": 0.9146,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 0.95,
+        "pair_verdict_acc": 0.95
+      },
+      "contrast_contract_flips": {
+        "n": 400,
+        "exact_acc": 0.9975,
+        "verdict_acc": 0.9975,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 0.9911
+        },
+        "n_pairs": 200,
+        "pair_exact_acc": 0.995,
+        "pair_verdict_acc": 0.995
+      },
+      "zero_shot_ood_apis": {
+        "n": 400,
+        "exact_acc": 0.9825,
+        "verdict_acc": 0.9825,
+        "family_exact_acc": {
+          "RESOURCE": 0.93,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      },
+      "counterfactual_habit_apis": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "stale_prior_rate": 0.0
+      },
+      "partial_knowledge_abstain": {
+        "n": 400,
+        "exact_acc": 1.0,
+        "verdict_acc": 1.0,
+        "family_exact_acc": {
+          "RESOURCE": 1.0,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        },
+        "short_circuit_exact_acc": 1.0,
+        "short_circuit_verdict_acc": 1.0,
+        "abstain_exact_acc": 1.0,
+        "abstain_verdict_acc": 1.0
+      },
+      "depth_extrapolation": {
+        "n": 400,
+        "exact_acc": 0.935,
+        "verdict_acc": 0.935,
+        "family_exact_acc": {
+          "RESOURCE": 0.74,
+          "LOCK": 1.0,
+          "MUTATION": 1.0,
+          "UNION": 1.0
+        }
+      }
+    }
+  }
+}

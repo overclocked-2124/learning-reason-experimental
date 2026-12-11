@@ -1,0 +1,742 @@
+{
+  "dataset_summary": {
+    "pass2_seconds": 42.83,
+    "funnel": {
+      "inline_reply_no_later_version": 30329,
+      "inline_reply_after_next_version": 277,
+      "anchor_not_found_or_unchanged": 13600,
+      "no_change_request_wording": 20943,
+      "reply_no_inline_plus_blocks": 2331,
+      "needs_changes_emitted": 11190,
+      "paired_fixed_emitted": 9794,
+      "nc_patch_no_valid_hunks": 935,
+      "untouched_sibling_emitted": 9692,
+      "style_or_process_only": 1759,
+      "soft_approval_false_positive": 585,
+      "duplicate_hunk_in_patch": 1525,
+      "reviewed_clean_emitted": 16811,
+      "dedup_dropped": 2100,
+      "orphan_pf_dropped": 654,
+      "cross_split_groups_dropped": 7
+    },
+    "splits": {
+      "train": {
+        "total": 14854,
+        "unique_groups": 6138,
+        "by_subtype": {
+          "reviewed_clean": 5450,
+          "needs_changes": 3444,
+          "paired_fixed": 2993,
+          "untouched_sibling": 2967
+        },
+        "by_year": {
+          "2005": 20,
+          "2006": 22,
+          "2007": 31,
+          "2008": 47,
+          "2009": 120,
+          "2010": 427,
+          "2011": 555,
+          "2012": 666,
+          "2013": 1421,
+          "2014": 1505,
+          "2015": 1255,
+          "2016": 1597,
+          "2017": 1872,
+          "2018": 2160,
+          "2019": 3156
+        },
+        "length_stats": {
+          "needs_changes": {
+            "count": 3444,
+            "median_lines": 18.0,
+            "mean_lines": 27.6,
+            "median_chars": 569.0
+          },
+          "paired_fixed": {
+            "count": 2993,
+            "median_lines": 18,
+            "mean_lines": 27.7,
+            "median_chars": 583
+          },
+          "reviewed_clean": {
+            "count": 5450,
+            "median_lines": 9.0,
+            "mean_lines": 12.9,
+            "median_chars": 352.0
+          },
+          "untouched_sibling": {
+            "count": 2967,
+            "median_lines": 8,
+            "mean_lines": 11.8,
+            "median_chars": 335
+          }
+        }
+      },
+      "dev": {
+        "total": 6383,
+        "unique_groups": 2634,
+        "by_subtype": {
+          "reviewed_clean": 2404,
+          "needs_changes": 1499,
+          "paired_fixed": 1283,
+          "untouched_sibling": 1197
+        },
+        "by_year": {
+          "2020": 3578,
+          "2021": 2805
+        },
+        "length_stats": {
+          "needs_changes": {
+            "count": 1499,
+            "median_lines": 20,
+            "mean_lines": 30.7,
+            "median_chars": 642
+          },
+          "paired_fixed": {
+            "count": 1283,
+            "median_lines": 22,
+            "mean_lines": 31.5,
+            "median_chars": 678
+          },
+          "reviewed_clean": {
+            "count": 2404,
+            "median_lines": 9.0,
+            "mean_lines": 13.0,
+            "median_chars": 353.0
+          },
+          "untouched_sibling": {
+            "count": 1197,
+            "median_lines": 9,
+            "mean_lines": 12.4,
+            "median_chars": 341
+          }
+        }
+      },
+      "test": {
+        "total": 23446,
+        "unique_groups": 9341,
+        "by_subtype": {
+          "needs_changes": 5530,
+          "paired_fixed": 4778,
+          "reviewed_clean": 8713,
+          "untouched_sibling": 4425
+        },
+        "by_year": {
+          "2022": 3299,
+          "2023": 4338,
+          "2024": 4511,
+          "2025": 4331,
+          "2026": 6967
+        },
+        "length_stats": {
+          "needs_changes": {
+            "count": 5530,
+            "median_lines": 19.0,
+            "mean_lines": 29.1,
+            "median_chars": 618.0
+          },
+          "paired_fixed": {
+            "count": 4778,
+            "median_lines": 20.0,
+            "mean_lines": 29.3,
+            "median_chars": 641.0
+          },
+          "reviewed_clean": {
+            "count": 8713,
+            "median_lines": 9,
+            "mean_lines": 13.4,
+            "median_chars": 361
+          },
+          "untouched_sibling": {
+            "count": 4425,
+            "median_lines": 8,
+            "mean_lines": 12.0,
+            "median_chars": 338
+          }
+        }
+      }
+    }
+  },
+  "baselines": {
+    "cache_meta": {
+      "total_seconds": 114.89,
+      "hunk_encode_seconds": 89.95,
+      "comment_encode_seconds": 6.64,
+      "unique_hunks": 44683,
+      "truncated_hunks": 5982,
+      "total_packed_lines": 769095,
+      "mean_lines_per_hunk": 17.21,
+      "unique_comments": 10456,
+      "truncated_comments": 146,
+      "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+      "peak_vram_mib": 909.7
+    },
+    "baselines": {
+      "metadata_logreg": {
+        "best_C": 10.0,
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.7471,
+        "triage_pr_auc": 0.6933,
+        "at_dev_recall_80": {
+          "threshold": 0.413704,
+          "test_recall": 0.7863,
+          "clean_skip_tnr": 0.5459,
+          "false_lgtm_rate": 0.2137,
+          "false_alarm_fpr": 0.4541
+        },
+        "at_dev_recall_90": {
+          "threshold": 0.341707,
+          "test_recall": 0.9083,
+          "clean_skip_tnr": 0.216,
+          "false_lgtm_rate": 0.0917,
+          "false_alarm_fpr": 0.784
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6428,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5239,
+        "both_versions_correct_at_youden": 0.0567,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.7933
+      },
+      "checkpatch_pl": {
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.5246,
+        "triage_pr_auc": 0.4136,
+        "at_dev_recall_80": {
+          "threshold": 0.0,
+          "test_recall": 1.0,
+          "clean_skip_tnr": 0.0,
+          "false_lgtm_rate": 0.0,
+          "false_alarm_fpr": 1.0
+        },
+        "at_dev_recall_90": {
+          "threshold": 0.0,
+          "test_recall": 1.0,
+          "clean_skip_tnr": 0.0,
+          "false_lgtm_rate": 0.0,
+          "false_alarm_fpr": 1.0
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.5111,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.0343,
+        "both_versions_correct_at_youden": 0.0308,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.4402,
+        "binary_any_issue_recall": 0.0665,
+        "binary_any_issue_clean_skip_tnr": 0.9824
+      },
+      "tfidf_logreg": {
+        "best_C": 0.1,
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.805,
+        "triage_pr_auc": 0.7323,
+        "at_dev_recall_80": {
+          "threshold": 0.432285,
+          "test_recall": 0.8011,
+          "clean_skip_tnr": 0.6465,
+          "false_lgtm_rate": 0.1989,
+          "false_alarm_fpr": 0.3535
+        },
+        "at_dev_recall_90": {
+          "threshold": 0.386607,
+          "test_recall": 0.9002,
+          "clean_skip_tnr": 0.4346,
+          "false_lgtm_rate": 0.0998,
+          "false_alarm_fpr": 0.5654
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6733,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5142,
+        "both_versions_correct_at_youden": 0.0789,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.7897
+      },
+      "mean_codebert_logreg": {
+        "best_C": 10.0,
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.8023,
+        "triage_pr_auc": 0.7326,
+        "at_dev_recall_80": {
+          "threshold": 0.416225,
+          "test_recall": 0.7955,
+          "clean_skip_tnr": 0.6463,
+          "false_lgtm_rate": 0.2045,
+          "false_alarm_fpr": 0.3537
+        },
+        "at_dev_recall_90": {
+          "threshold": 0.336367,
+          "test_recall": 0.9033,
+          "clean_skip_tnr": 0.4221,
+          "false_lgtm_rate": 0.0967,
+          "false_alarm_fpr": 0.5779
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6576,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5295,
+        "both_versions_correct_at_youden": 0.0883,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.7929
+      }
+    },
+    "routing": {
+      "raw_codebert_rag": {
+        "n_queries": 5530,
+        "recall_at_1": 0.0195,
+        "recall_at_5": 0.0707,
+        "recall_at_10": 0.1298,
+        "mrr": 0.0665,
+        "top1_train_to_true_cos": 0.9346
+      },
+      "random_baseline": {
+        "n_queries": 5530,
+        "recall_at_1": 0.01,
+        "recall_at_5": 0.05,
+        "recall_at_10": 0.1,
+        "mrr": 0.0519
+      }
+    }
+  },
+  "core_3seed_summary": {
+    "triage_roc_auc": {
+      "mean": 0.8147,
+      "std": 0.0049
+    },
+    "triage_pr_auc": {
+      "mean": 0.7381,
+      "std": 0.0034
+    },
+    "clean_skip_at_dev80": {
+      "mean": 0.6553,
+      "std": 0.0109
+    },
+    "test_recall_at_dev80": {
+      "mean": 0.8041,
+      "std": 0.0027
+    },
+    "false_lgtm_at_dev80": {
+      "mean": 0.1959,
+      "std": 0.0027
+    },
+    "clean_skip_at_dev90": {
+      "mean": 0.4515,
+      "std": 0.021
+    },
+    "test_recall_at_dev90": {
+      "mean": 0.9063,
+      "std": 0.0053
+    },
+    "false_lgtm_at_dev90": {
+      "mean": 0.0937,
+      "std": 0.0053
+    },
+    "length_matched_roc_auc": {
+      "mean": 0.6768,
+      "std": 0.0058
+    },
+    "paired_ranking_acc": {
+      "mean": 0.5415,
+      "std": 0.0045
+    },
+    "both_versions_correct": {
+      "mean": 0.0925,
+      "std": 0.0044
+    },
+    "within_patch_top1_acc": {
+      "mean": 0.8029,
+      "std": 0.0049
+    },
+    "routing_recall_at_1": {
+      "mean": 0.0129,
+      "std": 0.0026
+    },
+    "routing_recall_at_5": {
+      "mean": 0.0617,
+      "std": 0.0126
+    },
+    "routing_recall_at_10": {
+      "mean": 0.1178,
+      "std": 0.0217
+    },
+    "routing_mrr": {
+      "mean": 0.0596,
+      "std": 0.0075
+    },
+    "routing_top1_train_to_true_cos": {
+      "mean": 0.9348,
+      "std": 0.002
+    }
+  },
+  "core_3seed_runs": [
+    {
+      "run_name": "core_seed_13",
+      "seed": 13,
+      "n_params": 3396353,
+      "best_epoch": 1,
+      "train_seconds": 35.26,
+      "test_inference_seconds": 2.463,
+      "inference_ms_per_hunk": 0.1051,
+      "peak_vram_mib": 728.9,
+      "eval": {
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.8187,
+        "triage_pr_auc": 0.7408,
+        "at_dev_recall_80": {
+          "threshold": -0.572276,
+          "test_recall": 0.8007,
+          "clean_skip_tnr": 0.6698,
+          "false_lgtm_rate": 0.1993,
+          "false_alarm_fpr": 0.3302
+        },
+        "at_dev_recall_90": {
+          "threshold": -1.24172,
+          "test_recall": 0.9027,
+          "clean_skip_tnr": 0.4745,
+          "false_lgtm_rate": 0.0973,
+          "false_alarm_fpr": 0.5255
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6757,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5419,
+        "both_versions_correct_at_youden": 0.0883,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.8063
+      },
+      "routing": {
+        "n_queries": 5530,
+        "recall_at_1": 0.0112,
+        "recall_at_5": 0.0532,
+        "recall_at_10": 0.1025,
+        "mrr": 0.0544,
+        "top1_train_to_true_cos": 0.9372
+      }
+    },
+    {
+      "run_name": "core_seed_37",
+      "seed": 37,
+      "n_params": 3396353,
+      "best_epoch": 7,
+      "train_seconds": 62.12,
+      "test_inference_seconds": 2.525,
+      "inference_ms_per_hunk": 0.1077,
+      "peak_vram_mib": 728.9,
+      "eval": {
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.8177,
+        "triage_pr_auc": 0.7402,
+        "at_dev_recall_80": {
+          "threshold": -1.475013,
+          "test_recall": 0.8072,
+          "clean_skip_tnr": 0.6526,
+          "false_lgtm_rate": 0.1928,
+          "false_alarm_fpr": 0.3474
+        },
+        "at_dev_recall_90": {
+          "threshold": -2.209258,
+          "test_recall": 0.9137,
+          "clean_skip_tnr": 0.4563,
+          "false_lgtm_rate": 0.0863,
+          "false_alarm_fpr": 0.5437
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6844,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5467,
+        "both_versions_correct_at_youden": 0.0986,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.8063
+      },
+      "routing": {
+        "n_queries": 5530,
+        "recall_at_1": 0.0166,
+        "recall_at_5": 0.0796,
+        "recall_at_10": 0.1485,
+        "mrr": 0.0703,
+        "top1_train_to_true_cos": 0.9349
+      }
+    },
+    {
+      "run_name": "core_seed_53",
+      "seed": 53,
+      "n_params": 3396353,
+      "best_epoch": 1,
+      "train_seconds": 36.19,
+      "test_inference_seconds": 2.544,
+      "inference_ms_per_hunk": 0.1085,
+      "peak_vram_mib": 728.9,
+      "eval": {
+        "triage_n_pos": 5530,
+        "triage_n_neg": 8713,
+        "triage_roc_auc": 0.8078,
+        "triage_pr_auc": 0.7332,
+        "at_dev_recall_80": {
+          "threshold": 0.12845,
+          "test_recall": 0.8043,
+          "clean_skip_tnr": 0.6435,
+          "false_lgtm_rate": 0.1957,
+          "false_alarm_fpr": 0.3565
+        },
+        "at_dev_recall_90": {
+          "threshold": -0.044294,
+          "test_recall": 0.9024,
+          "clean_skip_tnr": 0.4237,
+          "false_lgtm_rate": 0.0976,
+          "false_alarm_fpr": 0.5763
+        },
+        "length_matched_n_pairs": 3497,
+        "length_matched_roc_auc": 0.6704,
+        "paired_n": 4778,
+        "paired_ranking_acc": 0.5358,
+        "both_versions_correct_at_youden": 0.0906,
+        "within_patch_n": 2520,
+        "within_patch_top1_acc": 0.796
+      },
+      "routing": {
+        "n_queries": 5530,
+        "recall_at_1": 0.011,
+        "recall_at_5": 0.0524,
+        "recall_at_10": 0.1025,
+        "mrr": 0.0542,
+        "top1_train_to_true_cos": 0.9324
+      }
+    }
+  ],
+  "ablation_2015_2019": {
+    "run_name": "core_2015_2019_s13",
+    "seed": 13,
+    "n_params": 3396353,
+    "best_epoch": 1,
+    "train_seconds": 27.23,
+    "test_inference_seconds": 2.544,
+    "inference_ms_per_hunk": 0.1085,
+    "peak_vram_mib": 728.9,
+    "eval": {
+      "triage_n_pos": 5530,
+      "triage_n_neg": 8713,
+      "triage_roc_auc": 0.8126,
+      "triage_pr_auc": 0.7418,
+      "at_dev_recall_80": {
+        "threshold": 0.060024,
+        "test_recall": 0.7967,
+        "clean_skip_tnr": 0.671,
+        "false_lgtm_rate": 0.2033,
+        "false_alarm_fpr": 0.329
+      },
+      "at_dev_recall_90": {
+        "threshold": -0.768395,
+        "test_recall": 0.8955,
+        "clean_skip_tnr": 0.4583,
+        "false_lgtm_rate": 0.1045,
+        "false_alarm_fpr": 0.5417
+      },
+      "length_matched_n_pairs": 3497,
+      "length_matched_roc_auc": 0.6699,
+      "paired_n": 4778,
+      "paired_ranking_acc": 0.54,
+      "both_versions_correct_at_youden": 0.0889,
+      "within_patch_n": 2520,
+      "within_patch_top1_acc": 0.8052
+    },
+    "routing": {
+      "n_queries": 5530,
+      "recall_at_1": 0.0099,
+      "recall_at_5": 0.0539,
+      "recall_at_10": 0.1043,
+      "mrr": 0.0529,
+      "top1_train_to_true_cos": 0.9508
+    }
+  },
+  "ablation_no_infonce": {
+    "run_name": "core_no_infonce_s13",
+    "seed": 13,
+    "n_params": 3396353,
+    "best_epoch": 1,
+    "train_seconds": 35.73,
+    "test_inference_seconds": 2.548,
+    "inference_ms_per_hunk": 0.1087,
+    "peak_vram_mib": 733.8,
+    "eval": {
+      "triage_n_pos": 5530,
+      "triage_n_neg": 8713,
+      "triage_roc_auc": 0.8162,
+      "triage_pr_auc": 0.7404,
+      "at_dev_recall_80": {
+        "threshold": -0.489051,
+        "test_recall": 0.7996,
+        "clean_skip_tnr": 0.6576,
+        "false_lgtm_rate": 0.2004,
+        "false_alarm_fpr": 0.3424
+      },
+      "at_dev_recall_90": {
+        "threshold": -1.062218,
+        "test_recall": 0.8993,
+        "clean_skip_tnr": 0.4707,
+        "false_lgtm_rate": 0.1007,
+        "false_alarm_fpr": 0.5293
+      },
+      "length_matched_n_pairs": 3497,
+      "length_matched_roc_auc": 0.6629,
+      "paired_n": 4778,
+      "paired_ranking_acc": 0.5404,
+      "both_versions_correct_at_youden": 0.086,
+      "within_patch_n": 2520,
+      "within_patch_top1_acc": 0.8107
+    },
+    "routing": {
+      "n_queries": 5530,
+      "recall_at_1": 0.0092,
+      "recall_at_5": 0.0508,
+      "recall_at_10": 0.1009,
+      "mrr": 0.0517,
+      "top1_train_to_true_cos": 0.9647
+    }
+  },
+  "qualitative_showcase": [
+    {
+      "id": "nc_0006623",
+      "year": 2023,
+      "file_path": "drivers/net/tun.c",
+      "risk_prob": 0.4684,
+      "top_principle_slot": 56,
+      "top_slot_cluster_examples": [
+        "Please format comments: /* Like * this. */",
+        "Please format: /* Like * this. */"
+      ],
+      "top_attended_line": "+\t\t\tif (linear == 0)",
+      "true_review_comment": "nit: would you mind changing to !linear instead of linear == 0 ? Also - I don't see linear explicitly getting set to 0. What guarantees that? What's the story there? Otherwise seems reasonable. One more allocation but hopefully nobody will notice.",
+      "top3_retrieved_pre2020": [
+        {
+          "cos": 0.0161,
+          "comment": "Better to mimick the TCP cwnd validation code, something like: s32 delta = now - hc->tx_lsndtime; while ((delta -= hc->tx_rto) > 0 && cwnd > restart_cwnd) cwnd >>= 1;"
+        },
+        {
+          "cos": 0.0159,
+          "comment": "What about changing ipmr_cache_unresolved to take the dev it looked up already and then have ipmr_cache_unresolved reset skb->dev to it (and reset skb->skb_iff to dev->ifindex) when queuing to the unresolved list? Since this path does not have a local delivery"
+        },
+        {
+          "cos": 0.0158,
+          "comment": "-CC lkml  (no need to spam lkml for netdev patches ) Why even reading skb_shinfo(skb)->nr_frags to write it again ? I would use something like : diff --git a/net/core/skbuff.c b/net/core/skbuff.c index 8b11341ed69ad97d34dd3e9b73c8c44ef7c452ff..a562b0e61afa3faf"
+        }
+      ]
+    },
+    {
+      "id": "nc_0006602",
+      "year": 2023,
+      "file_path": "include/uapi/linux/netdev.h",
+      "risk_prob": 0.3315,
+      "top_principle_slot": 56,
+      "top_slot_cluster_examples": [
+        "Please format comments: /* Like * this. */",
+        "Please format: /* Like * this. */"
+      ],
+      "top_attended_line": "+\tNETDEV_XDP_RX_METADATA_MASK = 7,",
+      "true_review_comment": "Top of this file says: /* Do not edit directly, auto-generated from: */ /*\tDocumentation/netlink/specs/netdev.yaml */ /* YNL-GEN uapi header */ Please add your new value in Documentation/netlink/specs/netdev.yaml and then run ./tools/net/ynl/ynl-regen.sh",
+      "top3_retrieved_pre2020": [
+        {
+          "cos": 0.0202,
+          "comment": "... causes a missed entry when an error happens here idx is only incremented when a neigh has been successfully added to the skb. Your intention is to save a few cycles by making idx an absolute index within the hash bucket and jumping to the next entry to be "
+        },
+        {
+          "cos": 0.0192,
+          "comment": "What about changing ipmr_cache_unresolved to take the dev it looked up already and then have ipmr_cache_unresolved reset skb->dev to it (and reset skb->skb_iff to dev->ifindex) when queuing to the unresolved list? Since this path does not have a local delivery"
+        },
+        {
+          "cos": 0.0181,
+          "comment": "-CC lkml  (no need to spam lkml for netdev patches ) Why even reading skb_shinfo(skb)->nr_frags to write it again ? I would use something like : diff --git a/net/core/skbuff.c b/net/core/skbuff.c index 8b11341ed69ad97d34dd3e9b73c8c44ef7c452ff..a562b0e61afa3faf"
+        }
+      ]
+    },
+    {
+      "id": "nc_0005511",
+      "year": 2025,
+      "file_path": "drivers/net/virtio_net.c",
+      "risk_prob": 0.8095,
+      "top_principle_slot": 18,
+      "top_slot_cluster_examples": [
+        "We are using sizeof(*dst) now, but I guess sizeof(*src) is better? And it should be sizeof(*(src)).",
+        "sizeof(irq_str) = 4 or 8 depending on the architecture because it's a pointer, did not you mean sizeof(irq_num) here instead?"
+      ],
+      "top_attended_line": "+",
+      "true_review_comment": "This seems to be still racy? For example, in virtnet_open() we had: static int virtnet_open(struct net_device *dev) { struct virtnet_info *vi = netdev_priv(dev); int i, err; for (i = 0; i < vi->max_queue_pairs; i++) { err = virtnet_enable_queue_pair(vi, i); if (err < 0) goto err_enable_qp; } virtnet",
+      "top3_retrieved_pre2020": [
+        {
+          "cos": 0.0132,
+          "comment": "There is no way a piece of software state should be system wide, this is a per device instance value."
+        },
+        {
+          "cos": 0.013,
+          "comment": "Use net instead of dev_net(tdev)"
+        },
+        {
+          "cos": 0.0129,
+          "comment": "But what happens to this packet ? It seems leaked ?"
+        }
+      ]
+    },
+    {
+      "id": "nc_0007921",
+      "year": 2026,
+      "file_path": "drivers/net/wwan/mhi_wwan_mbim.c",
+      "risk_prob": 0.6137,
+      "top_principle_slot": 18,
+      "top_slot_cluster_examples": [
+        "We are using sizeof(*dst) now, but I guess sizeof(*src) is better? And it should be sizeof(*(src)).",
+        "sizeof(irq_str) = 4 or 8 depending on the architecture because it's a pointer, did not you mean sizeof(irq_num) here instead?"
+      ],
+      "top_attended_line": "+\t\t\t\tu64_stats_inc(&link->rx_errors);",
+      "true_review_comment": "We perform the same error handling in the switch cases below, so it would be better to factor it out into a common helper or a shared error path.",
+      "top3_retrieved_pre2020": [
+        {
+          "cos": 0.0145,
+          "comment": "Better to mimick the TCP cwnd validation code, something like: s32 delta = now - hc->tx_lsndtime; while ((delta -= hc->tx_rto) > 0 && cwnd > restart_cwnd) cwnd >>= 1;"
+        },
+        {
+          "cos": 0.0143,
+          "comment": "Try this, simpler and less indentations: rq->xdp_prog = priv->xdp_prog ? bpf_prog_inc(priv->xdp_prog) : NULL; if (IS_ERR(rq->xdp_prog)) { err = PTR_ERR(rq->xdp_prog); rq->xdp_prog = NULL; goto err_rq_wq_destroy; } Saeed."
+        },
+        {
+          "cos": 0.014,
+          "comment": "This goto seems strange and unnecessary.  How about this instead? if (txbd->flags & ENETC_TXBD_FLAGS_W && tx_swbd->do_tstamp) { enetc_get_tx_tstamp(&priv->si->hw, txbd, &tstamp); do_tstamp = true; }"
+        }
+      ]
+    },
+    {
+      "id": "nc_0006244",
+      "year": 2025,
+      "file_path": "drivers/net/phy/micrel.c",
+      "risk_prob": 0.7866,
+      "top_principle_slot": 18,
+      "top_slot_cluster_examples": [
+        "We are using sizeof(*dst) now, but I guess sizeof(*src) is better? And it should be sizeof(*(src)).",
+        "sizeof(irq_str) = 4 or 8 depending on the architecture because it's a pointer, did not you mean sizeof(irq_num) here instead?"
+      ],
+      "top_attended_line": "+",
+      "true_review_comment": "The two functions are identical, maybe you could use only one instead of duplicating the code. Regards,",
+      "top3_retrieved_pre2020": [
+        {
+          "cos": 0.0132,
+          "comment": "Use net instead of dev_net(tdev)"
+        },
+        {
+          "cos": 0.013,
+          "comment": "But what happens to this packet ? It seems leaked ?"
+        },
+        {
+          "cos": 0.0128,
+          "comment": "There is no way a piece of software state should be system wide, this is a per device instance value."
+        }
+      ]
+    }
+  ]
+}
