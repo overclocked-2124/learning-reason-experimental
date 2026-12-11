@@ -1,75 +1,165 @@
 # Learning Reason
 
-**Can a tiny, genuinely non-LLM neural model (<2M parameters, zero LLM weights, zero open-world symbol embeddings) learn abstract engineering rules and reason over program invariants?**
+Could a small model learn reusable ways to reason, with facts supplied as needed, and hand its conclusions to a language model? Learning Reason explored continuous hidden states, whole-sentence representations, and temporary memory for entities and rules. The experiments eventually asked a narrower question about judging whether code follows an engineering rule. This README records the earlier ideas as well as the runs, so each branch can be picked up independently.
 
-This repository documents the complete experimental arc—from a failed attempt on raw Linux kernel mailing-list diffs to discovering **`NeuralStateMachineCore` (`NSMC`)**, a `1.97M`-parameter Structure–Content abstract interpreter that achieves `99.1%` zero-shot generalization to unseen APIs and `92.0%` on unseen APIs at unseen control-flow depths (where a `4.69M` standard Transformer collapses to `17.0%`).
+A **1.97-million-parameter model trained from scratch** reached **99.1% exact match on held-out API and identifier symbols** and **92.0% on held-out symbols combined with deeper control flow** in a synthetic invariant language. A related small model on real Linux networking patches was better at finding the hunk a reviewer flagged, while ranking an original hunk above its fixed revision remained close to chance. The final experiment added nearby code from the original patch email and found little improvement over the same model with the hunk alone.
 
-**Project Status:** Concluded & archived as a documented research milestone.
+## Research trajectory
 
----
+### Could a model reason without writing the steps as words?
 
-## Summary of Findings (`result-v1` → `result-v2` → `result-v3`)
+The original idea was a small **reasoning core** beneath or alongside an LLM. The analogy was a person recognizing heat or danger without first saying a sentence to themselves. For the project, the concrete hypothesis was that a model could learn operations such as following a relation, applying a condition, revising an earlier choice, or recognizing that a fact is missing. The model's weights would learn reusable operations. Its temporary state would hold the facts, intermediate decisions, and unresolved conditions for the current task. Retrieved evidence could supply facts and rules at inference time. How cleanly those roles can be separated was an open question.
 
-| Phase | Setting & Data | Best Non-LLM Model | Key Verified Result | Main Lesson |
-| --- | --- | --- | --- | --- |
-| **[`result-v1`](docs/result-v1.md)** | All 5 epochs of `lore.kernel.org/netdev` (`1.32M` commits, `44,683` unique C diff hunks, `train <2020`, `test >=2022`) | Bolt-On Latent Principle Core (`3.40M` params on frozen `CodeBERT` line embeddings) | `0.8147` triage AUC → **`0.6768` length-matched AUC** (vs `0.6733` TF-IDF); **`54.15%` before-vs-after paired rank**; `0.0596` comment routing MRR | Frozen CodeBERT + isolated diff hunks lack callee/struct contracts; length shortcuts inflate raw triage AUC |
-| **[`result-v2`](docs/result-v2.md)** | Scope #1: Shortcut-proof imperative DSL (`48,000` train, `2,800` 7-split eval) covering 4 kernel invariants (`RESOURCE`, `LOCK`, `MUTATION`, `UNION`) | `BrainCore` (`1.67M` params: Hopfield binding + QR `role_basis` + PFC + BG-gated recurrence) | **`95.5%` zero-shot OOD** (vs `35.8%` `VanillaTransformer`); **`86.0%` identical-code contract flips**; **`59.5%` depth 3–4** (`3.0%` on `MUTATION`) | Structure–content factorization solves symbol transfer, but global `pos_emb` length overfitting + causal prompt masking break depth extrapolation |
-| **[`result-v3`](docs/result-v3.md)** | Scope #1 + Extreme Stress (`ood_depth34`, `depth_5_6_extreme`) + Real-C `netdev` bridge | **`NeuralStateMachineCore`** (`1.97M` params, zero `pos_emb`, linear statement execution) | **`99.0% ± 1.0%` in-domain**, **`99.1% ± 0.9%` OOD**, **`99.5% ± 0.0%` contract flips**, **`100.0% ± 0.0%` counterfactual habit**, **`93.1% ± 0.4%` depth 3–4**, **`92.0% ± 0.8%` OOD+D3–4** | Eliminating global `pos_emb` + stepping statement-by-statement over Hopfield-bound entity/control registers solves OOD + counterfactual + depth generalization |
-| **[`netdev` C Bridge](docs/result-v3.md#4-real-linux-netdev-c-diff-bridge-scriptsrun_netdev_novel_bridgepy)** | Real `netdev` `test >=2022` C diffs using only a `154`-token closed-class C syntax lexer | `NetdevStateMachineScorer` (`824,643` params, **zero CodeBERT / LLM**) | **`0.8125` Within-Patch Top-1** (beats all `result-v1` models); `0.8048` triage AUC; **`0.5128` paired rank** | Even an `824K` zero-pretraining model beats CodeBERT localization, confirming `~0.51–0.54` paired ranking is an **input-context wall** (missing 1-hop contracts), not a model wall |
+The first sketch was **text reader → reasoner → writer**. A reader turns a question and its evidence into facts, entities, or vectors. A small recurrent network applies the same learned update for several steps before returning a decision. A writer turns that decision into the requested text or code. Two handoffs were discussed:
 
-### Brutally Honest Takeaway
-- **What worked:** Decoupling closed-class syntax/control logic from open-world identifiers via frozen Dentate-Hippocampal Hopfield binding (`role_basis`) and executing code clause-by-clause (`NeuralStateMachineCore`) genuinely generalizes across unseen symbols, counterfactual contracts, and deeper control flow at `<2M` parameters.
-- **Where it stops:** Without an external static analyzer extracting 1-hop callee/ownership/IRQ contracts alongside real-world C diffs, *no* lightweight neural architecture can reliably distinguish buggy revisions from fixed revisions in isolated PR hunks (`51%–54%` paired accuracy). Meanwhile, on clean DSLs where contracts are explicit, a 200-line symbolic verifier already achieves `100%`.
+- **Structured decisions.** The core selects action labels and IDs and can return a conclusion, supporting facts, and open questions. For a workshop, its output could identify the only room free at 2 p.m. and flag that its projector status is unknown. The writer reads those IDs and explains the conditional answer. A handoff like this makes it possible to score the decision before the writing step.
+- **A learned vector bridge.** The core returns its final state or a sequence of states. A trained projection or cross-attention adapter lets the writer condition on those vectors. The reader and writer still handle tokens, while the core operates on its internal state. Similarity search could retrieve relevant facts, but a useful handoff also has to convey which conclusion follows and under what condition. [BLIP-2](https://proceedings.mlr.press/v202/li23q.html) was discussed as an analogy for a learned bridge between kinds of representation.
 
----
+The more tightly coupled sketch used a CPU-and-memory analogy. At each step, the core would query the LLM's hidden states or attention cache for a missing fact, update its own state, and ask again if needed. Those cached states come from the current context, so missing facts could still require retrieval. The LLM would then read the core's result or intermediate states. The design had to align the two vector spaces, choose whether to freeze the LLM or let both components adapt, and teach the core to stop when it had enough evidence. One proposal was to train from the final answer alone and let that error update the core through the writer. That setup would need a bypass test to check whether the writer learned to answer on its own. A second proposal used intermediate states or action labels generated by a simulator so each reasoning step could be tested.
 
-## Repository Map
+### What replaces the token in the core?
 
-### Documentation & Reports
-| File | Contents |
+A loop over one vector per input token could amount to giving a conventional model more compute. That led to a more specific question about what the core should manipulate. Three options came up:
+
+| Proposed representation | What the core would manipulate | What could go wrong |
+| --- | --- | --- |
+| Compressed working-memory slots | A small set of vectors, perhaps 8–16, that are updated repeatedly as evidence arrives | Compression can discard the fact that decides the question. Extra passes may give the same benefit to a simpler model. |
+| Sentence or concept embeddings | One vector per statement or complete rule, using a sentence encoder such as SONAR | Similar sentences can reverse a relation, negate a fact, or change an exception. Proximity alone cannot express which conclusion follows. |
+| Structured entity and relation states | Temporary slots for roles or objects, with explicit relations, conditions, and state updates | The reader or schema may do much of the reasoning, and a fixed schema can limit transfer to new domains. |
+
+The sentence branch asked whether the core could learn to apply a whole statement as a unit. A small experiment could encode individual sentences, apply a shared transition repeatedly, and supervise either the resulting state or the final answer. Keep the same entities while reversing a relationship, adding a negation, or changing the bridge fact that links two steps. Check that paraphrases preserve the answer and that changes to meaning move it appropriately. Track whether different states collapse to similar vectors, whether longer chains drift away from their targets, and whether gradients remain usable through repeated steps. Predicting known states and comparing against contrastive or other regularized objectives were proposed ways to test whether the latent updates stay usable.
+
+One transitive-relation toy case was too narrow for the broader question. The proposed progression used multi-hop inference, objects moving between rooms, and planning problems that sometimes require abandoning a plausible route. A concrete test would train on three-step paths and evaluate up to ten steps with novel symbols and shuffled evidence. Compare a recurrent core with a one-pass core, an equally sized or compute-matched deeper model, and a model that writes out intermediate steps. Measure end-to-end accuracy, compute, latency, and generated tokens. Count backtracking and extrapolation as experimental outcomes.
+
+These ideas had close precedents. Coconut and recurrent-depth work explore hidden-state computation inside a model. JEPA-Reasoner separates the latent reasoner from the text-producing module. Large Concept Models use sentence-level representations. SOCRATES motivates checking whether a model follows the intermediate facts or takes a shortcut. The open question here was which representation, objective, and interface would make a small core useful on a controlled task. [Coconut](https://arxiv.org/abs/2412.06769), [recurrent depth](https://arxiv.org/abs/2502.05171), [JEPA-Reasoner](https://arxiv.org/abs/2512.19171), [Large Concept Models](https://arxiv.org/abs/2412.08821), [SOCRATES](https://aclanthology.org/2025.findings-acl.205/).
+
+### Maths-to-code as a test for transferable reasoning
+
+One early experiment design gave the core unfamiliar programming tasks after training on multi-step maths. If the model could follow new API documentation on tasks with different names and semantics, it would provide a behavioral test of transfer. The control arm would train on the same amount and format of maths but use independent exercises in place of dependent steps. The proposal started with matched fine-tuning of a small pretrained model, then repeated the comparison with models initialized from scratch and a bounded programming language to control prior exposure to code.
+
+The benchmark would hold out whole API families and program templates, with exact docs, retrieved docs, no docs, distractors, and wrong-version docs. For example, suppose an API returns the larger of two inputs except for ties, where it returns zero. The held-out task asks for that operation composed with a second call, and the hidden tests include negative ties where substituting ordinary `max` gives the wrong answer. This was a way to test whether the model used rules it was given even when a familiar operation was a tempting shortcut. The repository contains the expression evaluator and task generator. The matched maths-training comparison remained a proposal. [Original experiment brief](https://github.com/overclocked-2124/learning-reason/blob/57fcdb066df0fef1bdcb35d796ee5119d378656d/PRD.md), [expression evaluator](src/logic_core/dsl.py), [task generator](src/logic_core/dataset.py).
+
+The proposed **logic embedding** test had three stages:
+
+1. **Behavior.** Establish that multi-step maths training improves first-attempt correctness on unfamiliar programs with the same evidence and generation budget.
+2. **Decoding.** Pick a structural property in advance, such as branch necessity or dependency depth. Train a small linear classifier, called a probe, on hidden states from maths prompts. Test it on code prompts from the same checkpoint. Compare with lexical features and shuffled-label controls so prompt wording alone cannot explain the result.
+3. **Intervention.** If the signal transfers, replace part of an activation with that from a matched example or remove the candidate direction. Compare the response with random changes of the same magnitude and cases that should stay unchanged. A readable signal establishes what a probe can extract. A selective intervention tests whether the model uses that signal.
+
+The brain-inspired branch turned the same intuition into a model design. Bind unfamiliar names to temporary slots, reuse a shared update for abstract operations, keep facts in working memory, and point back to the original name when emitting an answer. Partial knowledge was a deciding diagnostic. An undefined function on an unreachable branch can leave the outcome certain, while an undefined function on the branch that runs can make the outcome unknowable. This design informed `BrainCore` and the later invariant benchmarks. It did not establish a general separation of facts and reasoning in language models. [Architecture notes](docs/brain-inspired-logic-core.md).
+
+### From general reasoning to program decisions
+
+The coding branch sharpened the goal to a system smaller and easier to run than a 7B coding model on short programming tasks. The useful split was between making program decisions and rendering them. If a lookup API returns `None` for a missing user and accepts ID `0`, the decision is to branch on `is None`. An ordinary renderer can spell the branch once that decision is known.
+
+A proposed pipeline supplied structured API facts and a goal, had a small recurrent network build an editable program draft, then rendered the draft with ordinary code. One training record would say that `lookup(email)` returns an ID or `None`, that `opted_in(id)` checks consent, and that `notify(id)` must run only for a found user who consents. The target would call the lookup, return early on `None`, check consent, and conditionally call the notifier. Machine-generated specs could produce reference actions and hidden tests, including a docs variant where `-1` is the missing value and a draft that needs its incorrect condition replaced. Evaluation would accept any program that passed the same behavioral tests.
+
+The comparison would include a direct 7B model, a small direct model, and the structured builder with and without revision, on the same tasks and docs. A pretrained code reader such as CodeT5+ would bring prior exposure and must count toward cost. Supplying structured facts first would isolate the reasoner, while a separate end-to-end test would include arbitrary text reading, peak memory, and latency. The proposed builder and 7B comparison were never run.
+
+### From sentences to engineering principles and a verifier
+
+Code review turned the sentence idea into a narrower question. A sentence like “release a resource on every applicable exit path” expresses an entire condition and obligation. The first sketch proposed a **fixed bank of embedded principles**, rather than requiring a model to absorb arbitrary new rules in its first run. A frozen encoder such as BGE or SONAR would embed statements drawn from review comments and encode the original and revised code. A small MLP or a few attention layers could learn in that vector space, with a contrastive objective that favors the fixed revision and an auxiliary head that identifies the implicated rule. Training from historical PRs was attractive because a review can provide a candidate, an explanation, and a later edit, while tests and static tools can corroborate some outcomes. The first blueprint estimated a small fraction of the available 400 Colab units. That estimate was provisional.
+
+The initial interface was a compliance score and a vector intended to point toward a correction. Several integrations remained possible. Retrieve relevant rules as in RAG, score an existing draft as a verifier, rerank several generated candidates, or later train a bridge that feeds guidance directly into the generator's hidden states. The verifier was chosen first because its findings can be checked independently. The desired experiment would compare zero-shot prompting, text RAG, and a judge given the same evidence. It would measure violation recall and false findings as the rule bank grew, test held-out repositories and languages, and count the cost of retrieval and encoding as well as the head. Following a new formulation of a known rule and applying a wholly unseen rule family would be separate evaluations.
+
+The design changed once the inputs were stress-tested. A correct and incorrect revision can be very close in embedding space. A function that closes a handle can be correct when it owns the handle and wrong when it borrows it, even with identical code. The reviewer may identify the deciding fact, but a live verifier still has to recover that fact from the candidate's snapshot. The [PRD](PRD.md) therefore focuses on predicting explicit verdicts with evidence: `violated`, `satisfied`, `insufficient_evidence`, or `inapplicable`. It borrows SUFFICE-RAG's pattern of retrieving evidence, caching features, and comparing a small scorer with a stronger reader on identical inputs. Score changes under rule swaps, paraphrases, and missing context became tests of rule use. A score or violation vector alone gives no verified program edit. Turning it into one, or injecting it into an LLM, remained a separate hypothesis. [Research notes](docs/research-notes.md), [literature audit](docs/external-literature-audit-summary.md).
+
+### Why the data had to be audited first
+
+A historical review can supply an original change, a reviewer’s explanation, and a later revision. For that triplet to teach a rule, the comment must address the exact version and code region, the edit must resolve the same obligation, and the facts needed to judge the candidate must have been available at the time. The reviewer’s explanation and the later fix can build labels and paired tests. A live verifier gets the candidate as submitted, its applicable rule, and source evidence available at that version.
+
+- **Java pilot.** Automated extraction from the Tufano review corpus yielded a stricter edit-signal subset of 709 training pairs. On 84 held-out pairs, frozen CodeBERT embeddings of code and rule with a logistic regression head achieved 51.2% individual accuracy and classified both versions correctly in **4/84** pairs at threshold 0.5. CodeBERT code-only reached 54.8% and **10/84**, and a lexical code-only baseline reached 61.3% and **23/84**. None reached the development target of 90% precision. These were heuristic labels with limited repository and date metadata. A separate 50-thread CROP audit yielded only one usable Java ownership and cleanup review. [Dataset design](docs/dataset.md), [Java extraction](scripts/extract_review_training.py), [pilot training](scripts/train_review_baseline.py).
+- **Early Linux audit.** Sampling 25 Patchwork entries marked accepted and 25 marked changes requested yielded **4/50** usable technical examples, including three exact-version approvals and one code-linked change request. Two entries were formatting-only and 44 remained uncertain. This motivated mining exact-version `Reviewed-by` evidence and explicit, code-linked review requests with a traceable revision. A patch’s final status alone is weak supervision. [Evidence collection](scripts/collect_netdev_evidence.py).
+
+## What the experiments found
+
+### 1. Real Linux reviews were easier to triage than to explain · result-v1
+
+The first full run indexed **350,848 patches and 178,855 replies** from five Linux `netdev` mailing-list archives. It built 14,854 training hunks before 2020, 6,383 development hunks from 2020–2021, and 23,446 test hunks from 2022 onward. A hunk is a contiguous block of a diff. Labels came from linked inline reviews and later revisions, alongside reviewed-clean candidates and unchanged sibling hunks. Even after filtering, these remained proxies for engineering correctness. The later context run tightened temporal and duplicate checks.
+
+A 3.40M-parameter head on frozen CodeBERT line features reached **0.8147 triage ROC-AUC** across three seeds. Matching examples on hunk length brought it to **0.6768**, close to the lexical TF-IDF baseline at **0.6733**. It ranked the criticized revision above its fix in **54.15%** of 4,778 pairs, and its comment-routing mean reciprocal rank was **0.0596**, between random at **0.0519** and raw CodeBERT similarity at **0.0665**. That gap between broad triage and close revision pairs made it hard to tell how much the head had learned about the underlying rules. [v1 report](docs/result-v1.md), [metrics](results/result-v1.json).
+
+### 2. Supply the decisive facts and test the reasoning directly · result-v2
+
+Reviewing real diffs involves finding the relevant code, recovering the contract, deciding whether the code follows it, and checking that the observed edit addressed it. The synthetic benchmark isolated the decision in a small imperative language. Its four rule families covered resource cleanup and ownership, lock pairing and interrupt context, mutation before calls that can fail, and checking a tagged union’s tag before reading a field.
+
+The input contains a `DOCS` block and a `FUNC` block. A deterministic verifier walks feasible execution paths and supplies the target verdict, rule, and responsible symbol. In one held-out example the contract says `hab_res_3` is owned by the caller, while the function calls `RELEASE hab_res_3`. The target is `VIOLATED CALLER_OWNED_CLOSE hab_res_3 EOS`. Changing ownership to the callee lets the same release satisfy the rule. When an omitted contract can decide the case, the verifier supplies an `UNKNOWN` target.
+
+The benchmark used **48,000 generated training programs at depths 1–2** and **2,800 evaluation examples** across seven splits. Tests held out identifiers, flipped contracts with identical code, reversed familiar API behavior, omitted decisive contracts, and used deeper control flow. The 1.67M-parameter `BrainCore` drew on associative-memory and working-memory designs. It reused the same representation for language keywords while temporarily binding names to slots in the current program. An early diagnostic model predicted the right verdict and rule while often naming the wrong culprit. Stabilizing the slot representations and improving how the model points back to them addressed that failure in the pilot.
+
+The single-pass model with the same separation already reached **95.8%** on unseen symbols, versus **35.8%** for the standard Transformer at seed 42. `BrainCore` reached **95.5%** there and **59.5%** at depth 3–4, with **3.0%** on the mutation cases in that depth split. Adding recurrence helped some deeper cases while leaving clear room for a better way to track program state. [v2 report](docs/result-v2.md), [metrics](results/result-v2.json), [benchmark and symbolic verifier](src/logic_core/invariants.py).
+
+### 3. Track program state one statement at a time · result-v3
+
+The error audit suggested that global positions encouraged shortcuts tied to training lengths and that the model struggled to keep facts about individual entities through long chains. The next experiment tried a relative-position model, an entity-register model, and a statement-by-statement model. The last, `NeuralStateMachineCore`, loads contracts into per-entity memory, updates that memory as it steps through statements, and reads out the verdict, rule and culprit. It learns from scratch and binds unfamiliar names to slots at runtime. [Architecture notes](docs/brain-inspired-logic-core.md), [model code](src/logic_core/novel_cores.py), [v3 report](docs/result-v3.md).
+
+| Synthetic test | Standard Transformer, 4.69M | BrainCore, 1.67M | NeuralStateMachineCore, 1.97M |
+| --- | ---: | ---: | ---: |
+| Unseen API and identifier symbols | 41.9% | 96.2% | **99.1%** |
+| Identical code under flipped contracts, both outputs correct | 74.0% | 87.8% | **99.5%** |
+| Supplied contracts contradict familiar API behavior | 37.6% | 72.1% | **100.0%** |
+| Depth 3–4, trained on depths 1–2 | 69.4% | 57.4% | **93.1%** |
+| Unseen symbols and depth 3–4 | 17.0% (seed 42) | 58.5% (seed 42) | **92.0%** |
+| Depth 5–6 stress test | 59.0% (seed 42) | 46.2% (seed 42) | **75.1%** |
+
+Values are exact-match results averaged over seeds 42 and 13 except where noted. The depth 5–6 result varied from **67.5% to 82.8%** across the two runs. A deterministic verifier already supplies exact answers in this language. The experiment shows what this model learned within that benchmark and where it extrapolated. [v3 metrics](results/result-v3.json), [architecture screen](results/screen_results.json).
+
+**Back on Linux C.** A related 824,643-parameter scorer trained from scratch on a small C syntax vocabulary reached **0.8125 within-patch Top-1**, above v1’s **0.8029**. Its original-versus-fixed ranking was **51.28%**. Finding the hunk reviewers focused on and recognizing that the fix resolved the obligation were different tasks. [C bridge report](docs/result-v3.md#4-real-linux-netdev-c-diff-bridge-scriptsrun_netdev_novel_bridgepy), [bridge metrics](results/netdev_bridge.json).
+
+### 4. Does neighboring code in the same patch supply the missing facts? · planv2
+
+A preflight sample recovered all 100 original patch emails for selected training hunks. In 88 cases another eligible hunk was available. The final run tested whether that nearby code carried deciding evidence. It compared the same seed-13 model with the focal hunk alone, with up to two spans from the candidate email, and with unrelated spans matched for count and length. The unrelated controls included both training on unrelated spans and substituting them at evaluation. The candidate-side views excluded the later revision and reviewer explanation. The run reused local splits and weights and logged **0 bytes of network training-data downloads** under the 5 GB cap.
+
+After quarantining temporal and duplicate conflicts, 14,675 training rows remained, with 3,079 for development selection and 3,156 for calibration. The locked evaluation reproduced historical comparisons on 23,446 test hunks and separately reported a stricter 23,442-hunk cohort. The table uses the original cohort for comparability.
+
+| Linux test model | Triage ROC-AUC | Length-matched ROC-AUC | Original above fixed | Within-patch Top-1 |
+| --- | ---: | ---: | ---: | ---: |
+| v1 principle core, three-seed mean | 0.8147 | 0.6768 | 54.15% | 0.8029 |
+| v1 principle core, seed 13 replay | 0.8187 | 0.6757 | 54.19% | 0.8063 |
+| v3 C scorer, seed 13 | 0.8048 | 0.6698 | 51.28% | **0.8125** |
+| planv2 hunk only, seed 13 | 0.7733 | 0.6069 | 54.54% | 0.7845 |
+| planv2 hunk plus retrieved spans, seed 13 | 0.7779 | 0.6175 | **54.65%** | 0.7849 |
+| planv2 hunk plus unrelated spans, refit | 0.7684 | 0.5956 | 53.10% | 0.7758 |
+| planv2 hunk plus unrelated spans, substituted at evaluation | 0.7763 | 0.6121 | 52.51% | 0.7774 |
+
+- **Evidence audit.** In a blinded sample of 40 training pairs, 18 showed an attributable change and 8 needed a contract outside the patch. Six of those 8 still concerned the same obligation, for a total of 24 same-obligation pairs. The remaining 14 pairs were style-only (12), unrelated (1), or the wrong hunk (1). The 256-token focal crop hid changed or cleanup code in 11 pairs. Neighboring code supplied a deciding fact in **4/40**, below the prespecified **8/40** threshold. The separate clean-hunk audit confirmed **19/20**.
+- **Development and held-out ranking.** Nearby spans gained **1.74 percentage points** over hunk-only on development selection, short of the **2-point** gate. On the held-out test, the source-group bootstrap estimated a gain of **0.10 points** over hunk-only (95% CI **−0.82 to +0.98**). The gain over test-time unrelated spans was **2.15 points** (95% CI **+0.79 to +3.45**). The comparison with v1 seed 13 was **+0.45 points** (95% CI **−1.21 to +2.04**), with lower triage and localization scores. The planned full joint model and additional seeds were skipped when the gates failed.
+- **Rule-conditioning diagnostic.** A separate provisional check used 14 training and 16 evaluation cases for resource cleanup and ownership. Both frozen CodeBERT heads got **7/16** canonical verdicts correct and retrieved a required span within the top two for **5/11** eligible cases. Swapping the rule changed **0/16** verdicts with separate rule and code encoding and **1/16** with joint encoding. These small, provisionally adjudicated cases provided little evidence that the heads followed the rule text.
+
+The lexical TF-IDF scorer also gained **1.10 percentage points** in paired ranking when given nearby spans (95% CI **+0.21 to +1.89**). The run left open whether supplying the actual caller, callee, type definition, or ownership contract from a pinned repository snapshot would improve judgments. The audit also exposed independent problems with crop size and with using an observed edit as a label.
+
+## Where the project ended
+
+A small model learned to handle explicit contracts and unfamiliar symbols in a controlled language. The real-patch experiments exposed how much harder it is to establish whether a code change meets an obligation when deciding facts are missing, the diff is cropped, or the supervision is ambiguous. The maths-to-code transfer hypothesis, the 7B code-generation comparison, and the production goals of cross-repository review at 90% precision with measured cost against an LLM remain open.
+
+## Where to pick up the research
+
+Each row is a possible starting point. The status distinguishes the experiments recorded here from the earlier designs.
+
+| Fork | Status and first decisive test |
 | --- | --- |
-| [PRD.md](PRD.md) | Original problem framing, evaluation criteria, and scope |
-| [docs/brain-inspired-logic-core.md](docs/brain-inspired-logic-core.md) | Neuro-symbolic / Cortical-Limbic (`BrainCore`) architecture design |
-| [docs/result-v1.md](docs/result-v1.md) | Netdev `lore.kernel.org` dataset extraction, 30-sample audit, baselines, `LatentPrincipleCore`, and planted next-gen recommendation |
-| [docs/result-v2.md](docs/result-v2.md) | Scope #1 DSL + 5-model `2×2` ablation (`TF-IDF`, `VanillaTransformer`, `LoopedTransformer`, `FactorizedSinglePass`, `BrainCore`) |
-| [docs/result-v3.md](docs/result-v3.md) | `RoPEHopfieldCore` vs `BipartiteEntityCore` vs `NeuralStateMachineCore`, 2-seed + depth `1..6` + `ood_depth34` stress tests, and real-C `netdev` bridge |
-| [docs/dataset.md](docs/dataset.md), [docs/training-plan.md](docs/training-plan.md), [docs/research-notes.md](docs/research-notes.md), [docs/external-literature-audit-summary.md](docs/external-literature-audit-summary.md) | Initial literature audit, labeling design, and standby repository-specific linter notes |
+| [A recurrent core without verbal steps](#could-a-model-reason-without-writing-the-steps-as-words) | Proposed. Generate tasks with known intermediate states and a missing-fact operation. Start with a visible decision record. Test the vector bridge on the same tasks and compare accuracy and cost with a direct reader-writer baseline. Swap the retrieved fact or disable the bridge to see which component the answer depends on. |
+| [Sentence vectors versus structured state](#what-replaces-the-token-in-the-core) | Proposed. Give the same short inference chains as sentence vectors, anonymous entity and relation records, and token inputs. Hold the rule and compute budget fixed. Test paraphrases, negation, reversed relations, novel entities, and longer chains. |
+| [Maths-to-code transfer and the logic probe](#maths-to-code-as-a-test-for-transferable-reasoning) | Evaluator and generator available. First make a reference program pass and plausible wrong programs fail on two distinct API families. Then run the matched maths comparison, followed by the probe and intervention if behavior improves. |
+| [Program builder versus direct coding models](#from-general-reasoning-to-program-decisions) | Proposed. Supply exact API facts and compare first-attempt hidden-test pass rate with a direct model. Add a text reader and draft revision separately so each component's cost and effect can be measured. |
+| [Synthetic invariant reasoning](#2-supply-the-decisive-facts-and-test-the-reasoning-directly--result-v2) | Runs and evaluation code available. Use the symbolic verifier as the reference and extend the generator with new combinations of obligations or deeper control flow. The v3 results identify mutation at depths 5–6 as a concrete weakness. |
+| [Evidence-grounded review](#from-sentences-to-engineering-principles-and-a-verifier) | Java and Linux pilots completed. Recover a small set of historical source snapshots, independently mark the spans that decide each case, and compare hand-supplied, retrieved, and diff-only evidence. Score the same cases with lexical, static, frozen, and joint readers to separate retrieval errors from verdict errors. |
+| [Reranking and latent steering](#from-sentences-to-engineering-principles-and-a-verifier) | Proposed. Start with a fixed pool of tested candidate patches and measure which valid candidates a verifier selects. Compare explicit rule-and-evidence feedback with a learned generator bridge only once the verifier is reliably rule-sensitive. |
 
-### Source Code, Tests & Notebooks
-| Path | Contents |
+## Repository map and reproduction
+
+| Area | Files |
 | --- | --- |
-| [src/logic_core/dsl.py](src/logic_core/dsl.py), [src/logic_core/dataset.py](src/logic_core/dataset.py) | Initial expression/API composition DSL & dataset generator (`exp01`) |
-| [src/logic_core/invariants.py](src/logic_core/invariants.py) | Scope #1 kernel/systems invariant DSL (`RESOURCE`, `LOCK`, `MUTATION`, `UNION`), exact path-sensitive symbolic verifier, and 7-split generator |
-| [src/logic_core/models.py](src/logic_core/models.py) | `VanillaTransformer`, `LoopedTransformer`, `FactorizedSinglePass`, and `BrainCore` |
-| [src/logic_core/novel_cores.py](src/logic_core/novel_cores.py) | `RoPEHopfieldCore` (H1), `BipartiteEntityCore` (H2), and **`NeuralStateMachineCore`** (H3) |
-| [src/logic_core/train_eval.py](src/logic_core/train_eval.py) | Shared `exp01` training/evaluation helpers |
-| [tests/](tests/) | Unit, causality, OOD symbol-renaming equivariance, and invariant tests (`test_dsl_and_splits.py`, `test_invariants.py`, `test_novel_cores.py`) |
-| [notebooks/colab_brain_logic_scaleup.ipynb](notebooks/colab_brain_logic_scaleup.ipynb) | Colab scale-up notebook for `BrainCore` |
+| Research design | [PRD](PRD.md), [dataset and labeling](docs/dataset.md), [training plan](docs/training-plan.md), [research notes](docs/research-notes.md) |
+| Linux dataset and baselines | [Mail archive collection](scripts/clone_lore_netdev.py), [hunk extraction](scripts/extract_lore_netdev_hunks.py), [audit sampler](scripts/audit_netdev_hunks.py), [baselines](scripts/run_netdev_baselines.py), [principle core](scripts/train_principle_core.py) |
+| Synthetic reasoning | [Invariant verifier and generator](src/logic_core/invariants.py), [v2 architecture code](src/logic_core/models.py), [v3 architecture code](src/logic_core/novel_cores.py), [Colab notebook](notebooks/colab_brain_logic_scaleup.ipynb) |
+| Experiment runners and saved metrics | [v2 runner](scripts/run_scope1_invariants.py), [v3 model screen](scripts/screen_novel_cores.py), [v3 runner](scripts/run_scope1_novel_v3.py), [C bridge runner](scripts/run_netdev_novel_bridge.py), [tracked JSON results](results/) |
 
-### Experiment Scripts & Saved JSON Artifacts
-- **`netdev` pipeline (`result-v1`):** [scripts/clone_lore_netdev.py](scripts/clone_lore_netdev.py), [scripts/extract_lore_netdev_hunks.py](scripts/extract_lore_netdev_hunks.py), [scripts/audit_netdev_hunks.py](scripts/audit_netdev_hunks.py), [scripts/run_netdev_baselines.py](scripts/run_netdev_baselines.py), [scripts/train_principle_core.py](scripts/train_principle_core.py), plus earlier exploratory scripts ([collect_netdev_evidence.py](scripts/collect_netdev_evidence.py), [extract_review_training.py](scripts/extract_review_training.py), [train_review_baseline.py](scripts/train_review_baseline.py)).
-- **Scope #1 & `NSMC` (`result-v2` & `result-v3`):** [scripts/run_scope1_invariants.py](scripts/run_scope1_invariants.py), [scripts/screen_novel_cores.py](scripts/screen_novel_cores.py), [scripts/run_scope1_novel_v3.py](scripts/run_scope1_novel_v3.py), [scripts/run_netdev_novel_bridge.py](scripts/run_netdev_novel_bridge.py), [scripts/render_result_v3.py](scripts/render_result_v3.py).
-- **Structured JSON outputs (`results/`):** [result-v1.json](results/result-v1.json), [netdev_audit_30_verdict.json](results/netdev_audit_30_verdict.json), [netdev_baselines_results.json](results/netdev_baselines_results.json), [result-v2.json](results/result-v2.json), [screen_results.json](results/screen_results.json), [result-v3.json](results/result-v3.json), and [netdev_bridge.json](results/netdev_bridge.json).
-
----
-
-## Reproducing Tests & Datasets
-
-Large binary artifacts (`data/generated/lore-netdev/` ~4.4 GB, `runs/` model weights, SQLite index, and checkpoints ~3.1 GB) are gitignored; all datasets and metrics are deterministically reproducible from the scripts above:
+With a Python 3.12+ environment and the dependencies from [pyproject.toml](pyproject.toml), run the core tests with `python -m pytest -q`. The synthetic runners generate their own data. The v2 runner produces checkpoints consumed by the v3 comparison. From the repository root:
 
 ```bash
-# 1. Run all 22 unit, causality, and symbol-renaming equivariance tests
-.venv/bin/python -m pytest -q
-
-# 2. Reproduce Scope #1 (48k train + 7 splits + 5-model matrix -> result-v2)
 PYTHONPATH=src python scripts/run_scope1_invariants.py
-
-# 3. Reproduce NeuralStateMachineCore 2-seed confirmation + stress splits (-> result-v3)
 PYTHONPATH=src python scripts/screen_novel_cores.py
 PYTHONPATH=src python scripts/run_scope1_novel_v3.py
-
-# 4. Reproduce Linux netdev corpus (~4.5 GB clone from erol.kernel.org) & C bridge
-python scripts/clone_lore_netdev.py
-python scripts/extract_lore_netdev_hunks.py
-PYTHONPATH=src python scripts/run_netdev_novel_bridge.py
 ```
+
+The Linux runs used a local archive snapshot and cached inputs. The mail archive download was roughly 4.5 GB at the time of collection. Exact replay depends on the original snapshot, review data, dependencies, and checkpoints. The checkout excludes generated datasets and `runs/` from Git. On the original experiment machine, `runs/planv2/netdev-context-01/` contains the final `report.md`, `final_evaluation.json`, `manifest.json`, calibration lock, audit summaries, checkpoints, and predictions. The `planv2` handoff and its runner are absent from the tracked checkout. The results and decision above record the key findings for readers of a fresh clone.
